@@ -1,36 +1,46 @@
 # Deploying the hosted version
 
-## Free: Hugging Face Space + Neon Postgres
+## Free: Render + Neon Postgres
 
-No card needed. One container runs everything (PDFs are processed in the background of the API
-process, so no Redis or worker). Free plans change; check the current limits on both sites. At the
-time of writing: the Space sleeps after two days without visits and wakes on the next one (about a
-minute); Neon's free database holds 0.5 GB, plenty for a demo (PDFs are stored in it).
+One container runs everything (PDFs are processed in the background of the API process, so no
+Redis or worker); PDFs are stored in the database. Free plans change; check the current terms on
+both sites. At the time of writing (November 2026): Render's free web service has 512 MB of memory
+(DataChat uses about 300 MB) and a tenth of a CPU, sleeps after 15 minutes without visits and
+takes about a minute to wake; Neon's free database holds 0.5 GB. Hugging Face Docker Spaces now
+need a paid plan, so they are not a free option any more.
 
 1. **Database**: sign up at https://neon.tech, create a project, and copy its **connection
    string** (`postgresql://...neon.tech/neondb?sslmode=require...`). Paste it as is; DataChat
-   adjusts the SSL options for its driver. In Neon's SQL editor run `CREATE EXTENSION IF NOT
-   EXISTS vector;` (DataChat also tries this itself when it starts).
-2. **Space**: sign up at https://huggingface.co, then **New Space** → any name → SDK **Docker**
-   → **Blank** → **Public** (the code is open source anyway; secrets stay private).
-3. In the Space, **Files → Add file → Upload files** and upload the two files from
-   `deploy/huggingface/` (`Dockerfile` and `README.md`, replacing the Space's own README).
-4. **Settings → Variables and secrets → New secret** for each of: `DATABASE_URL` (from Neon),
-   `SECRET_KEY` (from `datachat-agent gen-secret`; keep a copy), `LLM_API_KEY`. And as plain
-   variables: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`, `LLM_REASONING_EFFORT` (as in
-   your `.env`), and `BLOCK_PRIVATE_NETWORKS` = `true`.
-5. The Space builds and starts (5–10 minutes the first time; the **Logs** tab shows progress).
-   Its address is `https://<user>-<space>.hf.space`.
-6. **First account**: run this on your own computer with `DATABASE_URL` and `SECRET_KEY` set to
-   the same values as the Space (e.g. in a `.env`):
+   adjusts the SSL options for its driver. In Neon's **SQL Editor** run
+   `CREATE EXTENSION IF NOT EXISTS vector;` (DataChat also tries this itself when it starts).
+2. **Web service**: sign up at https://render.com with GitHub, then **New → Web Service → the
+   `Data-chat-agent` repository**. Render finds the `Dockerfile`. Choose the **Free** instance
+   type.
+3. **Environment Variables** (on the same form, or later under **Environment**):
 
-   ```bash
-   datachat-agent create-tenant "Your company" --owner-email you@example.com
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL` | the Neon connection string |
+   | `SECRET_KEY` | output of `datachat-agent gen-secret` (keep a copy) |
+   | `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY` | your model, as in `.env` |
+   | `LLM_FALLBACK_MODELS`, `LLM_REASONING_EFFORT` | as in `.env` (optional) |
+   | `BLOCK_PRIVATE_NETWORKS` | `true` |
+
+4. Under **Advanced**, set **Health Check Path** to `/v1/health`, then **Deploy Web Service**.
+   The first build takes 5–10 minutes. The address is `https://<name>.onrender.com`.
+5. **First account**: the free plan has no shell, so run this on your own computer, pointed at
+   the same database and secret (PowerShell shown):
+
+   ```powershell
+   $env:DATABASE_URL = "<the Neon connection string>"
+   $env:SECRET_KEY = "<the same SECRET_KEY>"
+   .\.venv\Scripts\datachat-agent.exe create-tenant "Your company" --owner-email you@example.com
    ```
 
-   Sign in at `https://<user>-<space>.hf.space/console`.
+   Sign in at `https://<name>.onrender.com/console`. Close that PowerShell window afterwards so
+   later commands use your local database again.
 
-To pick up new pushes to GitHub: Space **Settings → Factory rebuild**.
+Every push to `main` redeploys.
 
 ## Paid: Railway
 
@@ -64,14 +74,12 @@ use the names Railway gave them.
 | `RATE_LIMIT_BACKEND` | `redis` |
 | `BLOCK_PRIVATE_NETWORKS` | `true` if other companies will connect their databases |
 | `CORS_ALLOW_ORIGINS` | `*`, or your console and website addresses |
-| `MODELS_CACHE_DIR` | `/models` |
 
 Then:
 
 - **Settings → Networking → Generate Domain** gives the public address, e.g.
   `datachat-production.up.railway.app`.
 - **Settings → Deploy → Healthcheck Path**: `/v1/health`.
-- Add a **Volume** mounted at `/models` so the embedding model downloads once, not on every deploy.
 
 ## 3. The `worker` service
 
@@ -79,7 +87,6 @@ Then:
 
 - **Settings → Deploy → Custom Start Command**: `datachat-agent worker`
 - **Variables**: the same as the `api` service (Railway can copy them: *Shared Variables*).
-- Mount the same kind of volume at `/models`.
 
 The worker processes uploaded PDFs, background scans and the nightly schema re-scan at 02:00.
 
