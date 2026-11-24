@@ -1,6 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -77,7 +78,9 @@ class Settings(BaseSettings):
         # Railway and most hosts hand out postgres:// or postgresql:// URLs.
         for prefix in ("postgres://", "postgresql://"):
             if v.startswith(prefix):
-                return "postgresql+asyncpg://" + v[len(prefix) :]
+                v = "postgresql+asyncpg://" + v[len(prefix) :]
+        if v.startswith("postgresql+asyncpg://") and "?" in v:
+            v = _asyncpg_query(v)
         return v
 
     @field_validator("llm_base_url", "embed_base_url")
@@ -88,6 +91,22 @@ class Settings(BaseSettings):
     @property
     def fallback_models(self) -> list[str]:
         return [m.strip() for m in self.llm_fallback_models.split(",") if m.strip()]
+
+
+def _asyncpg_query(url: str) -> str:
+    """Hosted Postgres (Neon, Supabase, Render) hands out libpq options asyncpg does not take.
+
+    sslmode=require becomes ssl=require; channel_binding is dropped (asyncpg has no such option).
+    """
+    base, _, query = url.partition("?")
+    params = []
+    for key, value in parse_qsl(query, keep_blank_values=True):
+        if key == "sslmode":
+            key = "ssl"
+        elif key == "channel_binding":
+            continue
+        params.append((key, value))
+    return f"{base}?{urlencode(params)}" if params else base
 
 
 @lru_cache

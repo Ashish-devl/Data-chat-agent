@@ -42,3 +42,12 @@ def test_encrypt_without_secret_key_fails_clearly(monkeypatch):
 )
 def test_database_url_uses_async_driver(url):
     assert Settings(database_url=url).database_url == "postgresql+asyncpg://u:p@h/db"
+
+
+def test_hosted_postgres_ssl_options_suit_asyncpg():
+    # Neon's copy-paste URL; asyncpg rejects sslmode and channel_binding.
+    url = "postgresql://u:p@ep-x.neon.tech/neondb?sslmode=require&channel_binding=require"
+    assert (
+        Settings(database_url=url).database_url
+        == "postgresql+asyncpg://u:p@ep-x.neon.tech/neondb?ssl=require"
+    )

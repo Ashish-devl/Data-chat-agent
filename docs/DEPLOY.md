@@ -1,5 +1,39 @@
 # Deploying the hosted version
 
+## Free: Hugging Face Space + Neon Postgres
+
+No card needed. One container runs everything (PDFs are processed in the background of the API
+process, so no Redis or worker). Free plans change; check the current limits on both sites. At the
+time of writing: the Space sleeps after two days without visits and wakes on the next one (about a
+minute); Neon's free database holds 0.5 GB, plenty for a demo (PDFs are stored in it).
+
+1. **Database**: sign up at https://neon.tech, create a project, and copy its **connection
+   string** (`postgresql://...neon.tech/neondb?sslmode=require...`). Paste it as is; DataChat
+   adjusts the SSL options for its driver. In Neon's SQL editor run `CREATE EXTENSION IF NOT
+   EXISTS vector;` (DataChat also tries this itself when it starts).
+2. **Space**: sign up at https://huggingface.co, then **New Space** → any name → SDK **Docker**
+   → **Blank** → **Public** (the code is open source anyway; secrets stay private).
+3. In the Space, **Files → Add file → Upload files** and upload the two files from
+   `deploy/huggingface/` (`Dockerfile` and `README.md`, replacing the Space's own README).
+4. **Settings → Variables and secrets → New secret** for each of: `DATABASE_URL` (from Neon),
+   `SECRET_KEY` (from `datachat-agent gen-secret`; keep a copy), `LLM_API_KEY`. And as plain
+   variables: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_FALLBACK_MODELS`, `LLM_REASONING_EFFORT` (as in
+   your `.env`), and `BLOCK_PRIVATE_NETWORKS` = `true`.
+5. The Space builds and starts (5–10 minutes the first time; the **Logs** tab shows progress).
+   Its address is `https://<user>-<space>.hf.space`.
+6. **First account**: run this on your own computer with `DATABASE_URL` and `SECRET_KEY` set to
+   the same values as the Space (e.g. in a `.env`):
+
+   ```bash
+   datachat-agent create-tenant "Your company" --owner-email you@example.com
+   ```
+
+   Sign in at `https://<user>-<space>.hf.space/console`.
+
+To pick up new pushes to GitHub: Space **Settings → Factory rebuild**.
+
+## Paid: Railway
+
 The hosted version runs on **Railway** (API, background worker, Postgres with pgvector, Redis).
 The admin console is already served by the API at `/console`; putting it on **Vercel** as well is
 optional. Allow about 30 minutes the first time. Prices change; check Railway's and Vercel's
