@@ -482,7 +482,7 @@ Returns 200: object
 
 | Field | Type | Required | Notes |
 | --- | --- | --- | --- |
-| `file` | string | yes | A PDF with a text layer, up to 20 MB |
+| `file` | binary | yes | A PDF with a text layer, up to 20 MB |
 
 ### ItemOut
 
