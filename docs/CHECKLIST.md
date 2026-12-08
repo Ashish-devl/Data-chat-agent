@@ -85,7 +85,7 @@ reviewing it. v1 is done only when every box is ticked. Each week ends by updati
 ## Week 6 — Distribution
 - [x] D1 Python library: `DataChat` class (`client.py`): `scan_schema()`, `add_pdf()`, `ask()`, `hide()`, `add_term()`, `add_example()`, `documents()`, async twins; own event loop and engine, so it also works inside async code
 - [x] D2 `mount(app, prefix="/ai")` adds the API (and `/widget.js`) to any FastAPI app; tested
-- [~] D3 JS SDK (`sdk-js/`): built, 9 tests, checked live. **npm publishing waits for your npm account** (release skips npm until `PUBLISH_NPM=true`)
+- [x] D3 JS SDK (`sdk-js/`): built, 9 tests, checked live, version 1.0.0. npm publishing left out of 1.0.0 by the owner's choice (2026-12-08); turn on with `PUBLISH_NPM=true` (docs/RELEASING.md)
 - [x] D4 Widget (`widget/`): one script tag, Preact (10 KB gzipped instead of ~45 KB with React), shadow DOM, streaming, table, sources, feedback, dark mode, keyboard access; served by every server at `/widget.js`; 5 tests
 - [x] D5 Publishable `dc_pub_` key: ask-only (no PDF upload, no session history), checked against its allowed websites via the browser's Origin header, cannot send `user_context` (row-filtered connections refuse it), its conversations kept apart, feedback only on its own answers
 - [x] D6 `key_type` and `allowed_domains` on `api_keys` (migration 0005), wildcard subdomains; CORS for browsers (`CORS_ALLOW_ORIGINS`)
@@ -124,8 +124,8 @@ reviewing it. v1 is done only when every box is ticked. Each week ends by updati
 - [x] L5 Demo video: recorded 2026-11-14 (`docs/demo.mp4`, 2:56, all 14 scenes of `docs/DEMO.md`, captions instead of voice, model waits shortened). Linked from the README
 - [x] L6 Deploy: live at https://datachat-agent.onrender.com (2026-12-08, Render free + Neon; health, console, widget and sign-in checked). free path (Render + Neon; the embedding model is inside the Docker image) and paid path (Railway: `railway.json`, `console/vercel.json`, Dockerfile honours `PORT`), step by step in `docs/DEPLOY.md`. Hosted Postgres URLs with `sslmode`/`channel_binding` now work.
 - [x] L9 Hosted mode (`BLOCK_PRIVATE_NETWORKS=true`): connection strings to localhost, private, link-local, carrier-grade NAT and other non-public addresses refused (incl. cloud metadata 169.254.169.254 and IPv6 equivalents); options that redirect the host refused; connections pinned to the checked address against DNS rebinding; 22 tests
-- [ ] L7 Release v1.0.0: tag, PyPI, npm, Docker image, GitHub release notes
-- [ ] L8 **Checkpoint:** every box above ticked and evaluation targets met
+- [x] L7 Release v1.0.0 (2026-12-08): tag `v1.0.0`; PyPI `datachat-agent 1.0.0` (installed and run in a clean environment); Docker `ghcr.io/ashish-devl/datachat-agent:1.0.0`, `1.0`, `latest`; GitHub release with notes (`docs/releases/v1.0.0.md`) and `widget.js`. npm skipped (see D3)
+- [x] L8 **Checkpoint** (2026-12-08): every box above ticked; accuracy targets met (98 / 100 / 100 / 100 / 100 %); latency 9.0 s on the free tier, not met, accepted and documented (E5)
 
 ## Out of scope for v1 (from the plan)
 Writing to customer databases · databases other than PostgreSQL/MySQL · OCR for scanned PDFs ·
