@@ -99,6 +99,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: softprops/action-gh-release@v2
         with:
+          # Hand-written notes in docs/releases/<tag>.md when there are some, then the change list.
+          body_path: >-
+            ${{ hashFiles(format('docs/releases/{0}.md', github.ref_name)) != ''
+            && format('docs/releases/{0}.md', github.ref_name) || '' }}
           generate_release_notes: true
           prerelease: ${{ contains(github.ref_name, '-') || startsWith(github.ref_name, 'v0.') }}
           files: packages/datachat_agent/server/static/widget.js

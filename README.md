@@ -6,7 +6,7 @@ An open-source AI agent that answers plain-English questions from your SQL datab
 
 **[Watch the 3-minute demo](https://github.com/Ashish-devl/Data-chat-agent/raw/main/docs/demo.mp4)**: connect a database, hide columns, upload PDFs, ask questions, and put the chat widget on a web page.
 
-> Status: preview release 0.1.0 (week 8 of 8 toward v1.0). Not ready for production use yet.
+> Status: version 1.0.0. All accuracy targets are met on the 100-question evaluation; on free model tiers an answer takes about 9 s (see [Evaluation](#evaluation)).
 
 ## Bring your own model key
 

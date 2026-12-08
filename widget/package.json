@@ -1,7 +1,7 @@
 {
   "name": "datachat-agent-widget",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "One-script-tag chat widget for DataChat Agent",
   "license": "MIT",
   "type": "module",
